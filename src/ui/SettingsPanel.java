@@ -36,11 +36,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JSlider;
 import javax.swing.ScrollPaneConstants;
 import settings.Settings;
-
-
-
-
-
+import javax.swing.SwingConstants;
 
 // 환경설정 화면. 모든 변경은 Settings 에 즉시 반영/저장//
 public final class SettingsPanel extends JPanel {
@@ -49,7 +45,7 @@ public final class SettingsPanel extends JPanel {
     private static final Color TEXT = Color.WHITE;
     private static final Color SUB = new Color(164, 174, 195);
 
-    private final Settings s = Settings.get();
+    private final transient Settings s = Settings.get();
     private final Font font = loadFont();
 
     private final Map<Settings.Action, JButton> keyButtons = new EnumMap<>(Settings.Action.class);
@@ -82,7 +78,7 @@ public final class SettingsPanel extends JPanel {
         setBackground(BG);
         setPreferredSize(new Dimension(1280, 720));
 
-        JLabel title = new JLabel("SETTINGS", JLabel.CENTER);
+        JLabel title = new JLabel("SETTINGS", SwingConstants.CENTER);
         title.setFont(font.deriveFont(Font.BOLD, 30f));
         title.setForeground(TEXT);
         title.setBorder(BorderFactory.createEmptyBorder(20, 0, 10, 0));
@@ -201,9 +197,19 @@ public final class SettingsPanel extends JPanel {
     /** 사용자(프로필) 선택/추가/삭제와 동작별 키 지정 버튼이 있는 키 설정 섹션을 만든다. */
     private JPanel keySection() {
         JPanel p = card("키 설정 (사용자별)");
+        p.add(profileRow());
+        p.add(Box.createVerticalStrut(8));
+        p.add(keyGrid());
+        p.add(Box.createVerticalStrut(8));
+        p.add(resetKeysButton());
+        p.add(hint("※ ESC / M 는 일시정지와 메뉴 동작 키로 지정되어 있음. 이미 사용중인 키는 서로 스왑됨."));
+        return p;
+    }
 
-        JPanel profileRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        profileRow.setOpaque(false);
+    /** 사용자 선택 콤보박스와 추가/삭제 버튼이 있는 한 줄을 만든다. */
+    private JPanel profileRow() {
+        JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        row.setOpaque(false);
         profileBox.addActionListener(e -> {
             if (refreshing || profileBox.getSelectedItem() == null) return;
             s.switchProfile((String) profileBox.getSelectedItem());
@@ -222,13 +228,15 @@ public final class SettingsPanel extends JPanel {
                 JOptionPane.showMessageDialog(this, "마지막 사용자는 삭제할 수 없습니다.");
             refreshProfiles(); refreshKeyButtons();
         });
-        profileRow.add(label("사용자"));
-        profileRow.add(profileBox);
-        profileRow.add(add);
-        profileRow.add(del);
-        p.add(profileRow);
-        p.add(Box.createVerticalStrut(8));
+        row.add(label("사용자"));
+        row.add(profileBox);
+        row.add(add);
+        row.add(del);
+        return row;
+    }
 
+    /** 동작 이름과 키 지정 버튼이 두 칸씩 놓인 그리드를 만든다. 버튼을 누르면 다음에 누른 키를 해당 동작에 지정한다. */
+    private JPanel keyGrid() {
         JPanel grid = new JPanel(new GridLayout(0, 2, 12, 6));
         grid.setOpaque(false);
         grid.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -237,7 +245,7 @@ public final class SettingsPanel extends JPanel {
             b.setFocusTraversalKeysEnabled(false);
             // SPACE/ENTER 로 버튼이 눌리는 기본 동작 제거 (키 지정 중 SPACE 를 눌렀을 때 대기 모드가 다시 켜지는 문제 방지)
             for (String ks : new String[] {"SPACE", "released SPACE", "ENTER", "released ENTER"})
-                b.getInputMap(JComponent.WHEN_FOCUSED).put(javax.swing.KeyStroke.getKeyStroke(ks), "none");
+                b.getInputMap(JComponent.WHEN_FOCUSED).put(KeyStroke.getKeyStroke(ks), "none");
             b.addActionListener(e -> beginKeyWait(a, b));
             b.addKeyListener(new KeyAdapter() {
                 @Override public void keyPressed(KeyEvent e) {
@@ -254,20 +262,17 @@ public final class SettingsPanel extends JPanel {
                 }
             });
             keyButtons.put(a, b);
-            JLabel l = label(a.label);
-            grid.add(l);
+            grid.add(label(a.label));
             grid.add(b);
         }
-        p.add(grid);
-        p.add(Box.createVerticalStrut(8));
+        return grid;
+    }
+
+    /** 현재 사용자의 키를 기본값으로 되돌리는 버튼을 만든다. */
+    private JButton resetKeysButton() {
         JButton reset = button("현재 사용자 키 초기화");
         reset.addActionListener(e -> { s.resetKeys(); refreshKeyButtons(); });
-        p.add(reset);
-        JLabel hint = new JLabel("※ ESC / M 는 일시정지와 메뉴 동작 키로 지정되어 있음. 이미 사용중인 키는 서로 스왑됨.");
-        hint.setForeground(SUB);
-        hint.setFont(font.deriveFont(12f));
-        p.add(hint);
-        return p;
+        return reset;
     }
 
     //키 입력 대기//
@@ -321,6 +326,14 @@ public final class SettingsPanel extends JPanel {
         JLabel l = new JLabel(text);
         l.setForeground(TEXT);
         l.setFont(font.deriveFont(14f));
+        return l;
+    }
+
+    /** 작은 회색 글씨의 안내 문구 라벨을 만든다. */
+    private JLabel hint(String text) {
+        JLabel l = new JLabel(text);
+        l.setForeground(SUB);
+        l.setFont(font.deriveFont(12f));
         return l;
     }
 

@@ -28,13 +28,13 @@ public final class MinoSprites {
     /** 테트로미노 종류를 타일 시트에서의 번호로 변환한다. (순서: Z, L, O, S, I, J, T) */
     public static int indexOf(Tetromino type) {
         return switch (type) {
-            case Zmino -> 0;
-            case Lmino -> 1;
-            case Omino -> 2;
-            case Smino -> 3;
-            case Imino -> 4;
-            case Jmino -> 5;
-            case Tmino -> 6;
+            case Z_MINO -> 0;
+            case L_MINO -> 1;
+            case O_MINO -> 2;
+            case S_MINO -> 3;
+            case I_MINO -> 4;
+            case J_MINO -> 5;
+            case T_MINO -> 6;
         };
     }
 

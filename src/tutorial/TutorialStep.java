@@ -34,14 +34,14 @@ public final class TutorialStep {
     public static TutorialStep move() {
         return new TutorialStep(
                 "← 또는 → 키를 눌러 블록을 양쪽으로 움직여 보세요.",
-                Set.of("left", "right"), false, true, new FixedPieceGenerator(Tetromino.Tmino),
+                Set.of("left", "right"), false, true, new FixedPieceGenerator(Tetromino.T_MINO),
                 Goal.MOVE_LEFT_AND_RIGHT);
     }
 
     public static TutorialStep rotate() {
         return new TutorialStep(
                 "X 키로 시계 방향, Z 키로 반시계 방향 회전을 해보세요.",
-                Set.of("rotateCW", "rotateCCW"), false, true, new FixedPieceGenerator(Tetromino.Tmino),
+                Set.of("rotateCW", "rotateCCW"), false, true, new FixedPieceGenerator(Tetromino.T_MINO),
                 Goal.ROTATE_BOTH_DIRECTIONS);
     }
 

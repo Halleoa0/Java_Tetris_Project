@@ -52,7 +52,7 @@ public final class Board {
         }
 
         int bottom = STORED_ROWS - 1;
-        Arrays.fill(cells[bottom], Tetromino.Imino);    // 쓰레기 줄을 Imino로 올림 (Imino? cell로 저장하기 위해서 type 필요)
+        Arrays.fill(cells[bottom], Tetromino.I_MINO);    // 쓰레기 줄을 Imino로 올림 (Imino? cell로 저장하기 위해서 type 필요)
         Arrays.fill(garbageCells[bottom], true);    // 맨 아랫줄을 쓰레기 줄로 추가
         cells[bottom][holeColumn] = null;               // 구멍 한 칸은 null
         garbageCells[bottom][holeColumn] = false;       // 구멍 한 칸은 쓰레기 줄이 아님을 알림

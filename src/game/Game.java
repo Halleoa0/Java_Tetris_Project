@@ -220,7 +220,7 @@ public final class Game {
     public boolean rotate(int direction) {
         int rotationDirection = direction > 0 ? 1 : -1;
         if (countdownMs > 0) return false;
-        if (gameOver || spawnDelayed || active == null || active == Tetromino.Omino) {
+        if (gameOver || spawnDelayed || active == null || active == Tetromino.O_MINO) {
             notifyRotate(rotationDirection);
             return false;
         }
@@ -360,7 +360,7 @@ public final class Game {
 
     private void lockPiece() {
         // 마지막 조작이 회전이고 T 블록의 세 모서리가 막힌 경우 T-spin 점수를 적용한다.
-        boolean spin = active == Tetromino.Tmino && lastMoveWasRotation && isTSpin();
+        boolean spin = active == Tetromino.T_MINO && lastMoveWasRotation && isTSpin();
         boolean mini = spin && isMiniTSpin();
         Tetromino lockedType = active;
         boolean entirelyInHiddenRows = true;
@@ -477,7 +477,7 @@ public final class Game {
     // 미노가 벽에 딱 붙어서 회전을 할 때, 기존에는 회전이 안 되지만 회전을 위한 함수
     private static int[][] kickTests(Tetromino type, int from, int to) {
         // 킥 표의 y 좌표는 화면 좌표계(아래쪽이 양수)에 맞춰 저장되어 있다.
-        if (type == Tetromino.Imino) return switch (from + "-" + to) {
+        if (type == Tetromino.I_MINO) return switch (from + "-" + to) {
             case "0-1" -> kicks(0,0, -2,0, 1,0, -2,1, 1,-2);
             case "1-0" -> kicks(0,0, 2,0, -1,0, 2,-1, -1,2);
             case "1-2" -> kicks(0,0, -1,0, 2,0, -1,2, 2,-1);

@@ -52,10 +52,10 @@ public final class ShopPanel extends JPanel {
     private static final int LEFT = 140, TOP = 195, CARD_W = 310, CARD_H = 235, GAP_X = 35, GAP_Y = 20;
 
     private final ScreenManager screens;
-    private final PlayerData data = PlayerData.get();
+    private final transient PlayerData data = PlayerData.get();
     private final Font pixel = MenuFonts.loadPressStart2P();
     private final Font kr = MenuFonts.loadKRBlack();
-    private final TetrisBlockButton backButton;
+    private final transient TetrisBlockButton backButton;
     private final Map<ShopItem, BufferedImage[]> previewCache = new EnumMap<>(ShopItem.class);
 
     private Tab tab = Tab.MISSION;

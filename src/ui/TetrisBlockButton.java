@@ -84,16 +84,26 @@ final class TetrisBlockButton {
     /** 모양에서 채워진 칸(#)을 모두 칠한다. */
     private void drawCells(Graphics2D g, Color face, int offset) {
         g.setColor(face);
-        for (int row = 0; row < rows.length; row++) for (int col = 0; col < rows[row].length(); col++)
-            if (hasCell(row, col)) g.fillRect(cellLeft(col, offset), cellTop(row, offset), cellSize, cellSize);
+        for (int row = 0; row < rows.length; row++) {
+            for (int col = 0; col < rows[row].length(); col++) {
+                if (hasCell(row, col)) {
+                    g.fillRect(cellLeft(col, offset), cellTop(row, offset), cellSize, cellSize);
+                }
+            }
+        }
     }
 
     /** 블록 모양의 바깥쪽 변에만 밝은 외곽선을 그린다. */
     private void drawOutline(Graphics2D g, Color edge, int offset) {
         g.setColor(edge);
         g.setStroke(new BasicStroke(3));
-        for (int row = 0; row < rows.length; row++) for (int col = 0; col < rows[row].length(); col++)
-            if (hasCell(row, col)) drawOuterEdges(g, row, col, offset);
+        for (int row = 0; row < rows.length; row++) {
+            for (int col = 0; col < rows[row].length(); col++) {
+                if (hasCell(row, col)) {
+                    drawOuterEdges(g, row, col, offset);
+                }
+            }
+        }
     }
 
     /** 칸 하나에서 이웃 칸이 없는 쪽(위, 아래, 왼쪽, 오른쪽)에 선을 긋는다. */

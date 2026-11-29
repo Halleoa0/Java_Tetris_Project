@@ -24,12 +24,12 @@ public final class ModeSelectPanel extends JPanel {
     private static final Color BACKGROUND = new Color(41, 41, 41);
     private final ScreenManager screens;
     private final List<TetrisBlockButton> buttons = new ArrayList<>();
-    private final MenuNavigation navigation;
+    private final transient MenuNavigation navigation;
     private final Font menuFont = MenuFonts.loadPressStart2P();
     private final Font koreanFont = MenuFonts.loadKRBlack();
-    private TetrisBlockButton hovered, pressed;
+    private transient TetrisBlockButton hovered, pressed;
     private String description = "";
-    private final List<GameMode> modes = GameModes.all();
+    private final transient List<GameMode> modes = GameModes.all();
 
     /** 모드 버튼과 BACK 버튼을 배치하고, 키보드 내비게이션과 마우스 입력을 등록한다. */
     public ModeSelectPanel(ScreenManager screens) {
