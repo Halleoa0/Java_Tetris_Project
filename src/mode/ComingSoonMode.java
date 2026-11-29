@@ -14,5 +14,7 @@ public final class ComingSoonMode implements GameMode {
     @Override public String getName() { return name; }
     @Override public String getDescription() { return description; }
     @Override public boolean isAvailable() { return false; }
-    @Override public void start(ScreenManager screens) { }
+    @Override public void start(ScreenManager screens) {
+        // 아직 준비 중인 모드라 실행할 내용이 없다. (isAvailable()이 false라 모드 선택 화면에서 호출되지 않음)
+    }
 }

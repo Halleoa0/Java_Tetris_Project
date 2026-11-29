@@ -32,20 +32,20 @@ public final class BattlePanel extends JPanel {
     private static final int FRAME_MS = 16;          // 화면 갱신 간격(ms)
     private static final int MAX_FRAME_MS = 100;     // 한 번에 처리하는 최대 경과 시간(ms)
 
-    private final BattleGame battle;
-    private Runnable homeCallback = () -> { };
+    private final transient BattleGame battle;
+    private transient Runnable homeCallback = () -> { };
     private final Timer gameLoopTimer;
     private long lastTick;
 
-    private final Fonts fonts = Fonts.load();
-    private final BattleRenderer renderer;
-    private final BattleResultOverlay resultOverlay;
-    private final PauseUI pauseUI;
-    private final GameInputController inputController;
-    private final SpawnInputBuffer spawnBuffer = new SpawnInputBuffer();
+    private final transient Fonts fonts = Fonts.load();
+    private final transient BattleRenderer renderer;
+    private final transient BattleResultOverlay resultOverlay;
+    private final transient PauseUI pauseUI;
+    private final transient GameInputController inputController;
+    private final transient SpawnInputBuffer spawnBuffer = new SpawnInputBuffer();
 
     private boolean paused = false;
-    private final shop.ToastOverlay toast = new shop.ToastOverlay(); // 미션 달성 알림
+    private final transient shop.ToastOverlay toast = new shop.ToastOverlay(); // 미션 달성 알림
     private Point mouse; // 지금 마우스 위치 (마우스를 올린 글씨를 밝게 그리는 데 씀)
 
     public BattlePanel(BotBrain.Difficulty difficulty) {
@@ -186,6 +186,9 @@ public final class BattlePanel extends JPanel {
                 setPaused(false);
                 stop();
                 homeCallback.run();
+            }
+            default -> {
+                // 일시정지 메뉴는 0~3번 항목뿐이라 다른 값은 들어오지 않는다.
             }
         }
     }

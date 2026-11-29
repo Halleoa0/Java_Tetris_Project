@@ -36,7 +36,7 @@ public final class RecordsPanel extends JPanel {
 
     private final Font pixel = MenuFonts.loadPressStart2P();
     private final Font kr = MenuFonts.loadKRBlack();
-    private final TetrisBlockButton backButton;
+    private final transient TetrisBlockButton backButton;
     private final List<String> players = Settings.get().profileNames();
     private final String current = Settings.get().currentProfile();
     private boolean backHover, backPressed;
@@ -116,37 +116,40 @@ public final class RecordsPanel extends JPanel {
         BotBrain.Difficulty[] levels = BotBrain.Difficulty.values();
         int shown = Math.min(VISIBLE_ROWS, players.size() - scroll);
         for (int r = 0; r < shown; r++) {
-            String name = players.get(scroll + r);
-            int y = ROW_Y + r * (ROW_H + 6);
-            boolean me = name.equals(current);
-            g.setColor(me ? ROW_ME : ROW);
-            g.fillRoundRect(TABLE_X, y, TABLE_W, ROW_H, 12, 12);
-
-            g.setColor(me ? GOLD : Color.WHITE);
-            g.setFont(kr.deriveFont(22f));
-            g.drawString(shorten(g, name, 170), TABLE_X + 20 + COL_X[0], y + 40);
-
-            g.setColor(Color.WHITE);
-            cell(g, 1, y, score(rec.bestScore(name, "classic")));
-            cell(g, 2, y, score(rec.bestScore(name, "ultra")));
-            int ms = rec.bestTimeMs(name, Records.sprintKey(20));
-            cell(g, 3, y, ms > 0 ? Records.formatTime(ms) : "-");
-            int topOutMs = rec.bestTimeMs(name, "topout");
-            cell(g, 4, y, topOutMs > 0 ? Records.formatTime(topOutMs) : "-");
-
-            StringBuilder wins = new StringBuilder();
-            for (BotBrain.Difficulty d : levels) {
-                if (wins.length() > 0) wins.append("  ");
-                wins.append(d.label.charAt(0)).append(' ').append(rec.cpuWins(name, d.name()));
-            }
-            g.setFont(pixel.deriveFont(13f));
-            g.drawString(wins.toString(), TABLE_X + 20 + COL_X[5], y + 38);
+            drawRow(g, rec, levels, players.get(scroll + r), ROW_Y + r * (ROW_H + 6));
         }
 
         g.setColor(new Color(170, 175, 190));
         center(g, kr.deriveFont(16f), "기록이 없으면 '-' · vs CPU 승리: E=EASY N=NORMAL H=HARD M=MASTER (매치 승리 수)"
                 + (players.size() > VISIBLE_ROWS ? " · 마우스 휠로 스크롤" : ""), 640, 695);
         g.dispose();
+    }
+
+    /** 플레이어 한 명의 행(이름, 모드별 최고 기록, CPU 난이도별 승리 수)을 y 위치에 그린다. 현재 사용자는 강조한다. */
+    private void drawRow(Graphics2D g, Records rec, BotBrain.Difficulty[] levels, String name, int y) {
+        boolean me = name.equals(current);
+        g.setColor(me ? ROW_ME : ROW);
+        g.fillRoundRect(TABLE_X, y, TABLE_W, ROW_H, 12, 12);
+
+        g.setColor(me ? GOLD : Color.WHITE);
+        g.setFont(kr.deriveFont(22f));
+        g.drawString(shorten(g, name, 170), TABLE_X + 20 + COL_X[0], y + 40);
+
+        g.setColor(Color.WHITE);
+        cell(g, 1, y, score(rec.bestScore(name, "classic")));
+        cell(g, 2, y, score(rec.bestScore(name, "ultra")));
+        int ms = rec.bestTimeMs(name, Records.sprintKey(20));
+        cell(g, 3, y, ms > 0 ? Records.formatTime(ms) : "-");
+        int topOutMs = rec.bestTimeMs(name, "topout");
+        cell(g, 4, y, topOutMs > 0 ? Records.formatTime(topOutMs) : "-");
+
+        StringBuilder wins = new StringBuilder();
+        for (BotBrain.Difficulty d : levels) {
+            if (!wins.isEmpty()) wins.append("  ");
+            wins.append(d.label.charAt(0)).append(' ').append(rec.cpuWins(name, d.name()));
+        }
+        g.setFont(pixel.deriveFont(13f));
+        g.drawString(wins.toString(), TABLE_X + 20 + COL_X[5], y + 38);
     }
 
     /** 표의 col번째 열, rowY 행 위치에 값을 그린다. */

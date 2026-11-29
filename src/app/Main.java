@@ -3,6 +3,7 @@ package app;
 import audio.AudioManager;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
+import javax.swing.WindowConstants;
 
 
 /// 프로그램의 시작점. 실행 시 Swing 화면을 준비하여 게임 창을 띄움
@@ -10,7 +11,7 @@ public class Main {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("Jetris"); // 윈도우 창 이름 Jetris
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE); // 사용자가 닫기 버튼 누르면 꺼지도록
+            frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE); // 사용자가 닫기 버튼 누르면 꺼지도록
             frame.setResizable(false); // 창 크기 조절 할 수 없게
             frame.setContentPane(new ScreenManager()); // 화면 관리는 ScreenManager가
             frame.pack();

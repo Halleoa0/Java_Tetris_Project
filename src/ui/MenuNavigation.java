@@ -101,12 +101,7 @@ final class MenuNavigation {
         TetrisBlockButton next = selected;
         double best = Double.POSITIVE_INFINITY;
         for (TetrisBlockButton candidate : buttons) {
-            if (!candidate.enabled || candidate == selected) continue;
-            // 버튼의 경계 영역으로 행/열을 구분해서, 블록 모양에 따른 작은 높이 차이에 영향받지 않도록 한다.
-            if (dx > 0 && candidate.x < selected.x + width(selected)
-                    || dx < 0 && candidate.x + width(candidate) > selected.x
-                    || dy > 0 && candidate.y < selected.y + height(selected)
-                    || dy < 0 && candidate.y + height(candidate) > selected.y) continue;
+            if (!candidate.enabled || candidate == selected || isOutsideDirection(candidate, dx, dy)) continue;
             double x = candidate.x + width(candidate) / 2.0 - selected.x - width(selected) / 2.0;
             double y = candidate.y + height(candidate) / 2.0 - selected.y - height(selected) / 2.0;
             double along = dx * x + dy * y;
@@ -119,6 +114,15 @@ final class MenuNavigation {
         }
         selected = next;
         refresh();
+    }
+
+    /** 후보 버튼이 지금 선택된 버튼 기준으로 방향(dx, dy) 쪽에 있지 않으면 true를 반환한다. */
+    private boolean isOutsideDirection(TetrisBlockButton candidate, int dx, int dy) {
+        // 버튼의 경계 영역으로 행/열을 구분해서, 블록 모양에 따른 작은 높이 차이에 영향받지 않도록 한다.
+        return dx > 0 && candidate.x < selected.x + width(selected)
+                || dx < 0 && candidate.x + width(candidate) > selected.x
+                || dy > 0 && candidate.y < selected.y + height(selected)
+                || dy < 0 && candidate.y + height(candidate) > selected.y;
     }
 
     /** 버튼 모양의 가로 폭(픽셀)을 계산한다. */
