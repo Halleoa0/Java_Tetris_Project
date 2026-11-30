@@ -21,6 +21,10 @@ import settings.Settings;
 public final class PlayerData {
     private static final Path FILE = Path.of(System.getProperty("user.home"), ".tetris2026", "player.properties");
     private static final PlayerData INSTANCE = new PlayerData();
+    private static final String MISSION_DONE_PREFIX = "done.";
+    private static final String COIN_TEXT = "coins";
+    private static final String OWNED_TEXT = "owned";
+
 
     public static PlayerData get() { return INSTANCE; }
 
@@ -41,10 +45,10 @@ public final class PlayerData {
 
     // ===== 코인 =====
 
-    public synchronized int coins() { return getInt(k("coins"), 0); }
+    public synchronized int coins() { return getInt(k(COIN_TEXT), 0); }
 
     public synchronized void addCoins(int amount) {
-        props.setProperty(k("coins"), String.valueOf(Math.max(0, coins() + amount)));
+        props.setProperty(k(COIN_TEXT), String.valueOf(Math.max(0, coins() + amount)));
         save();
     }
 
@@ -52,16 +56,16 @@ public final class PlayerData {
 
     public synchronized boolean owns(ShopItem item) {
         if (item.isFree()) return true;
-        for (String s : props.getProperty(k("owned"), "").split(",")) if (s.equals(item.name())) return true;
+        for (String s : props.getProperty(k(OWNED_TEXT), "").split(",")) if (s.equals(item.name())) return true;
         return false;
     }
 
     /** 코인이 충분하고 아직 없으면 구매하고 true. */
     public synchronized boolean buy(ShopItem item) {
         if (owns(item) || coins() < item.price) return false;
-        String owned = props.getProperty(k("owned"), "");
-        props.setProperty(k("owned"), owned.isEmpty() ? item.name() : owned + "," + item.name());
-        props.setProperty(k("coins"), String.valueOf(coins() - item.price));
+        String owned = props.getProperty(k(OWNED_TEXT), "");
+        props.setProperty(k(OWNED_TEXT), owned.isEmpty() ? item.name() : owned + "," + item.name());
+        props.setProperty(k(COIN_TEXT), String.valueOf(coins() - item.price));
         save();
         return true;
     }
@@ -89,7 +93,7 @@ public final class PlayerData {
         props.setProperty(k("week"), String.valueOf(week));
         for (Mission m : Mission.values()) {
             props.remove(k("m." + m.name()));
-            props.remove(k("done." + m.name()));
+            props.remove(k(MISSION_DONE_PREFIX + m.name()));
         }
         save();
     }
@@ -101,7 +105,7 @@ public final class PlayerData {
 
     public synchronized boolean isDone(Mission m) {
         ensureWeek();
-        return "1".equals(props.getProperty(k("done." + m.name()), "0"));
+        return "1".equals(props.getProperty(k(MISSION_DONE_PREFIX + m.name()), "0"));
     }
 
     /**
@@ -122,8 +126,8 @@ public final class PlayerData {
                 props.setProperty(k("m." + m.name()), String.valueOf(next));
                 changed = true;
                 if (next >= m.target) {
-                    props.setProperty(k("done." + m.name()), "1");
-                    props.setProperty(k("coins"), String.valueOf(coins() + Mission.REWARD_COINS));
+                    props.setProperty(k(MISSION_DONE_PREFIX + m.name()), "1");
+                    props.setProperty(k(COIN_TEXT), String.valueOf(coins() + Mission.REWARD_COINS));
                     messages.add("MISSION CLEAR! " + m.label + "  +" + Mission.REWARD_COINS + " COIN");
                 }
             }

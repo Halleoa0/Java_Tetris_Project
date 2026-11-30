@@ -31,9 +31,9 @@ public final class CpuSelectPanel extends JPanel {
 
     // 난이도 버튼 4개(EASY ~ MASTER) + BACK 버튼. 난이도 버튼은 BotBrain.Difficulty 순서와 같다.
     private final List<TetrisBlockButton> buttons = new ArrayList<>();
-    private final MenuNavigation navigation;
-    private TetrisBlockButton hoveredButton;
-    private TetrisBlockButton pressedButton;
+    private final transient MenuNavigation navigation;
+    private transient TetrisBlockButton hoveredButton;
+    private transient TetrisBlockButton pressedButton;
 
     /** 난이도 버튼과 BACK 버튼을 배치하고, 키보드 내비게이션과 마우스 입력을 등록한다. */
     public CpuSelectPanel(ScreenManager screens) {

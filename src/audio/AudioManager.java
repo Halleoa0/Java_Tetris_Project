@@ -20,6 +20,9 @@ import settings.Settings;
  */
 public final class AudioManager {
 
+    // 상수화 //
+    private static final String TUTORIAL = "tutorial";
+
     // 음원 파일명 정의 //
     private static final String BGM_A = "bgm-a-grid-pulse";   // 그리드 펄스 (신스)
     private static final String BGM_B = "bgm-b-block-groove"; // 블록 그루브 (칩튠)
@@ -121,7 +124,7 @@ public final class AudioManager {
 
     /// 튜토리얼 BGM을 재생한다.
     public void playTutorialBgm() {
-        currentMode = "tutorial";
+        currentMode = TUTORIAL;
         playBgmInternal(BGM_A, true);
     }
 
@@ -152,7 +155,7 @@ public final class AudioManager {
     private void onBgmFinished() {
         if ("game".equals(currentMode)) {
             playBgmInternal(chooseRandomGameBgm(), true);
-        } else if ("tutorial".equals(currentMode)) {
+        } else if (TUTORIAL.equals(currentMode)) {
             playBgmInternal(BGM_A, true);
         } else {
             playBgmInternal(BGM_B, true);
@@ -294,7 +297,7 @@ public final class AudioManager {
 
     /// 모드에 맞게 BGM 출력 비율을 계산한다.
     private float calculateBgmGain() {
-        float scale = "tutorial".equals(currentMode) ? 0.50f : 0.70f;
+        float scale = TUTORIAL.equals(currentMode) ? 0.50f : 0.70f;
         Settings settings = Settings.get();
         return calculateGain(settings, settings.bgmVolume()) * scale;
     }

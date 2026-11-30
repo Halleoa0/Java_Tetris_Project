@@ -313,6 +313,10 @@ public final class Game {
             timer += elapsedMs / 1000.0f;
         }
         // 중력을 끈 게임(CPU 봇)도 스폰 딜레이와 PPS 계산용 시간은 위에서 흘러가야 한다.
+        applyGravity(elapsedMs);
+    }
+
+    private void applyGravity(int elapsedMs) {
         if (!gravityEnabled) return;
         Settings settings = Settings.get();
         double gravityScale = settings.difficulty().gravityScale;
@@ -386,6 +390,10 @@ public final class Game {
         boolean b2b = scoring.backToBack; // 백투백은 이번 블록 전의 값이 필요해서 onLock 전에 저장 (onLock이 값을 바꿈)
         scoring.onLock(cleared, spinType, allClear);
 
+        finishPieceLock(cleared, spinType, b2b, allClear);
+    }
+
+    private void finishPieceLock(int cleared, ScoreManager.Spin spinType, boolean b2b, boolean allClear) {
         // 대전 모드: 상대에게 보낼 공격 줄 수를 계산해서 알린다.
         // 콤보는 onLock 후의 값 = 화면에 보이는 "N Combo"와 같은 숫자
         int attackLines = calculateAttackLines(cleared, spinType, b2b, allClear, scoring.combo);
@@ -404,28 +412,44 @@ public final class Game {
     }
 
     /// 대전 모드 공격 줄 수를 계산한다. (테트리스, T-스핀, 콤보, 퍼펙트 클리어 보너스 반영)
-    private int calculateAttackLines(int cleared, ScoreManager.Spin spin, boolean b2b, boolean allClear, int combo) {
-        int lines = 0;
-        if (spin != ScoreManager.Spin.NONE) {
-            if (cleared == 1) lines = 2;
-            else if (cleared == 2) lines = 4;
-            else if (cleared >= 3) lines = 6;
-            if (b2b && cleared > 0) lines += 1;
-        } else {
-            if (cleared == 2) lines = 1;
-            else if (cleared == 3) lines = 2;
-            else if (cleared == 4) {
-                lines = 4;
-                if (b2b) lines += 1;
-            }
-        }
+    private int calculateAttackLines(int cleared, ScoreManager.Spin spin,
+                                     boolean b2b, boolean allClear, int combo)
+    {
+        int lines = spin != ScoreManager.Spin.NONE ?
+                calculateSpinAttack(cleared, b2b)
+                : calculateNormalAttack(cleared, b2b);
+
         if (allClear) lines += 10;
+
         // 콤보 보너스는 2 Combo부터. (줄을 못 지우면 combo가 -1이 되므로 보너스 없음)
         if (combo >= 2) {
             if (combo <= 3) lines += 1;
             else if (combo <= 5) lines += 2;
             else if (combo <= 8) lines += 3;
             else lines += 4;
+        }
+        return lines;
+    }
+
+    private int calculateSpinAttack(int cleared, boolean b2b) {
+        int lines = 0;
+        if (cleared == 1) lines = 2;
+        else if (cleared == 2) lines = 4;
+        else if (cleared >= 3) lines = 6;
+
+        if (b2b && cleared > 0) lines += 1;
+
+        return lines;
+    }
+
+    private int calculateNormalAttack(int cleared, boolean b2b) {
+
+        int lines = 0;
+        if (cleared == 2) lines = 1;
+        else if (cleared == 3) lines = 2;
+        else if (cleared == 4) {
+            lines = 4;
+            if (b2b) lines += 1;
         }
         return lines;
     }

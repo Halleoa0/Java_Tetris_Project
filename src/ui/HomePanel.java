@@ -35,10 +35,10 @@ public final class HomePanel extends JPanel {
     private static final BufferedImage CREDIT = loadImage("Images/Credit.png");
     private static final Font BUTTON_FONT = MENU_FONT.deriveFont(24f);
 
-    private final List<TetrisBlockButton> buttons;
-    private final MenuNavigation navigation;
-    private TetrisBlockButton hoveredButton;
-    private TetrisBlockButton pressedButton;
+    private final transient List<TetrisBlockButton> buttons;
+    private final transient MenuNavigation navigation;
+    private transient TetrisBlockButton hoveredButton;
+    private transient TetrisBlockButton pressedButton;
 
     /** Play/Tutorial/Shop/Settings/Best 버튼을 배치하고, 키보드 내비게이션과 마우스 입력을 등록한다. */
     public HomePanel(ScreenManager screens) {

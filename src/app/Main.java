@@ -1,5 +1,4 @@
 package app;
-
 import audio.AudioManager;
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;

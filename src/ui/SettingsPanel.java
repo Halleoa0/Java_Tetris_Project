@@ -46,7 +46,7 @@ public final class SettingsPanel extends JPanel {
     private static final Color SUB = new Color(164, 174, 195);
 
     private final transient Settings s = Settings.get();
-    private final Font font = loadFont();
+    private final Font baseFont = loadFont();
 
     private final Map<Settings.Action, JButton> keyButtons = new EnumMap<>(Settings.Action.class);
     private final JComboBox<String> profileBox = new JComboBox<>();
@@ -79,7 +79,7 @@ public final class SettingsPanel extends JPanel {
         setPreferredSize(new Dimension(1280, 720));
 
         JLabel title = new JLabel("SETTINGS", SwingConstants.CENTER);
-        title.setFont(font.deriveFont(Font.BOLD, 30f));
+        title.setFont(baseFont.deriveFont(Font.BOLD, 30f));
         title.setForeground(TEXT);
         title.setBorder(BorderFactory.createEmptyBorder(20, 0, 10, 0));
         add(title, BorderLayout.NORTH);
@@ -315,7 +315,7 @@ public final class SettingsPanel extends JPanel {
         p.setAlignmentX(Component.CENTER_ALIGNMENT);
         JLabel t = new JLabel(titleText);
         t.setForeground(new Color(75, 205, 235));
-        t.setFont(font.deriveFont(Font.BOLD, 18f));
+        t.setFont(baseFont.deriveFont(Font.BOLD, 18f));
         t.setBorder(BorderFactory.createEmptyBorder(0, 0, 8, 0));
         p.add(t);
         return p;
@@ -325,7 +325,7 @@ public final class SettingsPanel extends JPanel {
     private JLabel label(String text) {
         JLabel l = new JLabel(text);
         l.setForeground(TEXT);
-        l.setFont(font.deriveFont(14f));
+        l.setFont(baseFont.deriveFont(14f));
         return l;
     }
 
@@ -333,7 +333,7 @@ public final class SettingsPanel extends JPanel {
     private JLabel hint(String text) {
         JLabel l = new JLabel(text);
         l.setForeground(SUB);
-        l.setFont(font.deriveFont(12f));
+        l.setFont(baseFont.deriveFont(12f));
         return l;
     }
 
@@ -373,7 +373,7 @@ public final class SettingsPanel extends JPanel {
         JCheckBox c = new JCheckBox(text, value);
         c.setOpaque(false);
         c.setForeground(TEXT);
-        c.setFont(font.deriveFont(14f));
+        c.setFont(baseFont.deriveFont(14f));
         c.setAlignmentX(Component.LEFT_ALIGNMENT);
         c.addActionListener(e -> set.accept(c.isSelected()));
         return c;
@@ -382,7 +382,7 @@ public final class SettingsPanel extends JPanel {
     /** 기본 글꼴이 적용된 버튼을 만든다. */
     private JButton button(String text) {
         JButton b = new JButton(text);
-        b.setFont(font.deriveFont(13f));
+        b.setFont(baseFont.deriveFont(13f));
         b.setFocusPainted(false);
         b.setAlignmentX(Component.LEFT_ALIGNMENT);
         return b;
