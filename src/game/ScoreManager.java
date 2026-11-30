@@ -53,7 +53,7 @@ public final class ScoreManager {
         }
     }
 
-    
+
     /// easeOut 형식의 자간 조절
     public float clearLineTracking() {
         float progress = Math.max(0f, Math.min(1f, (LABEL_SHOW_MS - labelLeft) / (float) LABEL_TRACKING_ANIMATION_MS));
@@ -81,38 +81,15 @@ public final class ScoreManager {
      * @return 이번에 얻은 점수
      */
     public int onLock(int cleared, Spin spin, boolean perfect) {
+        // [수정: S3776] 점수 계산 단계를 아래의 메서드들로 분리
         cleared = Math.max(0, Math.min(cleared, 4));
-        int base;
-        if (spin == Spin.FULL)      base = FULL_SPIN[Math.min(cleared, 3)];
-        else if (spin == Spin.MINI) base = MINI_SPIN[Math.min(cleared, 2)];
-        else                        base = NORMAL[cleared];
-
-        // 어려운 삭제 = 테트리스 또는 줄을 지운 T-스핀
-        boolean difficult = cleared > 0 && (cleared == 4 || spin != Spin.NONE);
-        boolean b2bApplied = false;
-        if (cleared > 0) {
-            if (difficult) {
-                if (backToBack) { base = base * 3 / 2; b2bApplied = true; } // 백투백 x1.5
-                backToBack = true;
-            } else {
-                backToBack = false; // 일반 삭제가 나오면 백투백 끊김
-            }
-        }
+        int base = baseScore(cleared, spin);
+        boolean b2bApplied = updateBackToBack(cleared, spin);
+        if (b2bApplied) base = base * 3 / 2; // 백투백 x1.5
 
         int gain = base * level;
-
-        // 콤보: 연속으로 줄을 지울 때 50 x 콤보 x 레벨
-        if (cleared > 0) {
-            combo++;
-            if (combo > 0) gain += COMBO_BONUS * combo * level;
-        } else {
-            combo = -1;
-        }
-
-        // 퍼펙트 클리어 보너스
-        if (perfect && cleared > 0) {
-            gain += (b2bApplied && cleared == 4 ? PERFECT_B2B_TETRIS : PERFECT[cleared]) * level;
-        }
+        gain += updateCombo(cleared);
+        gain += perfectBonus(cleared, b2bApplied, perfect);
 
         score += gain;
 
@@ -122,6 +99,44 @@ public final class ScoreManager {
         // 줄 수 & 레벨 (점수 계산 후에 올려야 '지운 시점의 레벨'로 점수가 계산)
         if (cleared > 0) { lines += cleared; level = Math.max(level, lines / LINES_PER_LEVEL + 1); }
         return gain;
+    }
+
+    // [수정: S3776] onLock에서 분리
+    /** 지운 줄 수와 T-스핀 판정에 따른 기본 점수 (레벨 곱하기 전) */
+    private int baseScore(int cleared, Spin spin) {
+        if (spin == Spin.FULL) return FULL_SPIN[Math.min(cleared, 3)];
+        if (spin == Spin.MINI) return MINI_SPIN[Math.min(cleared, 2)];
+        return NORMAL[cleared];
+    }
+
+    // [수정: S3776] onLock에서 분리
+    /** 백투백 상태를 갱신하고, 이번 삭제에 백투백 보너스가 적용되는지 반환 */
+    private boolean updateBackToBack(int cleared, Spin spin) {
+        if (cleared == 0) return false; // 줄을 못 지우면 백투백 상태 유지
+        // 어려운 삭제 = 테트리스 또는 줄을 지운 T-스핀
+        boolean difficult = cleared == 4 || spin != Spin.NONE;
+        boolean applied = difficult && backToBack;
+        backToBack = difficult; // 일반 삭제가 나오면 백투백 끊김
+        return applied;
+    }
+
+    // [수정: S3776] onLock에서 분리
+    /** 콤보 상태를 갱신하고 콤보 보너스(50 x 콤보 x 레벨)를 반환 */
+    private int updateCombo(int cleared) {
+        if (cleared == 0) {
+            combo = -1;
+            return 0;
+        }
+        combo++;
+        return combo > 0 ? COMBO_BONUS * combo * level : 0;
+    }
+
+    // [수정: S3776] onLock에서 분리
+    /** 퍼펙트 클리어 보너스 */
+    private int perfectBonus(int cleared, boolean b2bApplied, boolean perfect) {
+        if (!perfect || cleared == 0) return 0;
+        int bonus = b2bApplied && cleared == 4 ? PERFECT_B2B_TETRIS : PERFECT[cleared];
+        return bonus * level;
     }
 
     private void label(int cleared, Spin spin, boolean b2b, boolean perfect) {

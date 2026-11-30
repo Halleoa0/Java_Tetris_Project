@@ -42,30 +42,30 @@ public final class GamePanel extends JPanel {
         boolean allow(String action);
     }
 
-    private final Game game;
-    private Consumer<Graphics2D> overlayRenderer;
+    private final transient Game game; // [수정: S1948]
+    private transient Consumer<Graphics2D> overlayRenderer; // [수정: S1948]
     private long lastTick = System.nanoTime();
 
     /// 이미지 불러오기
-    private final LabelUI labelUI;
-    private final MinoTile assets;
-    private final BoardRenderer boardRenderer;
-    private final GameOverUI gameOverUI;
-    private final PauseUI pauseUI;
+    private final transient LabelUI labelUI; // [수정: S1948]
+    private final transient MinoTile assets; // [수정: S1948]
+    private final transient BoardRenderer boardRenderer; // [수정: S1948]
+    private final transient GameOverUI gameOverUI; // [수정: S1948]
+    private final transient PauseUI pauseUI; // [수정: S1948]
 
     /// 폰트 불러오기
-    private final Fonts fonts = Fonts.load();
+    private final transient Fonts fonts = Fonts.load(); // [수정: S1948]
     public final Font sansKRBlack = fonts.sansKRBlack(); // 튜토리얼 안내(TutorialController)에서도 사용
 
-    private final GameInputController inputController;
+    private final transient GameInputController inputController; // [수정: S1948]
 
     private final Timer timer;
     private boolean paused;
-    private Runnable homeCallback = () -> { };
+    private transient Runnable homeCallback = () -> { }; // [수정: S1948]
     // 일시정지 메뉴의 재시작 콜백. null이면 game.restart()를 수행한다.
-    private Runnable pauseRestartCallback;
+    private transient Runnable pauseRestartCallback; // [수정: S1948]
 
-    private final shop.ToastOverlay toast = new shop.ToastOverlay(); // 미션 달성 알림
+    private final transient shop.ToastOverlay toast = new shop.ToastOverlay(); // 미션 달성 알림 [수정: S1948]
     // 현재 진행 중 모드
     private String gameName = "튜토리얼";
 
@@ -262,6 +262,7 @@ public final class GamePanel extends JPanel {
                 setPaused(false);
             }
             case 2 -> homeCallback.run(); // 메인 화면으로 이동
+            default -> { /* 메뉴 항목은 0~2뿐이라 할 일 없음 */ } // [수정: S131] default 추가
         }
     }
 

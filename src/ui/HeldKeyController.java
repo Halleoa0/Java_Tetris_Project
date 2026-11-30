@@ -53,32 +53,45 @@ final class HeldKeyController {
 
     /** 매 프레임 호출되어 경과 시간만큼 DAS 대기 후 ARR 간격으로 동작을 반복 실행한다. (ARR 0이면 벽까지 즉시 이동) */
     void tickHeldKeys(int elapsedMs) {
-        for (String key : heldKeys) {
-            int elapsed = heldKeyElapsed.getOrDefault(key, 0) + elapsedMs;
-            boolean softDrop = key.equals(Settings.Action.SOFT_DROP.name());
-            if (!repeatingKeys.contains(key)) {
-                int das = Settings.get().dasMs();
-                if (elapsed < das) {
-                    heldKeyElapsed.put(key, elapsed);
-                    continue;
-                }
-                elapsed -= das;
-                repeatingKeys.add(key);
-                if (!softDrop) heldKeyActions.get(key).run();
+        // [수정: S3776] 키 하나의 처리를 tickKey로 분리
+        for (String key : heldKeys) tickKey(key, elapsedMs);
+    }
+
+    // [수정: S3776] tickHeldKeys에서 분리
+    /** 누르고 있는 키 하나의 시간을 진행시킨다. DAS가 지나기 전에는 시간만 쌓는다. */
+    private void tickKey(String key, int elapsedMs) {
+        int elapsed = heldKeyElapsed.getOrDefault(key, 0) + elapsedMs;
+        boolean softDrop = key.equals(Settings.Action.SOFT_DROP.name());
+        if (!repeatingKeys.contains(key)) {
+            int das = Settings.get().dasMs();
+            if (elapsed < das) {
+                heldKeyElapsed.put(key, elapsed);
+                return;
             }
-            if (!softDrop) {
-                int arr = Settings.get().arrMs();
-                if (arr == 0) {
-                    for (int i = 0; i < Board.WIDTH; i++) heldKeyActions.get(key).run();
-                    elapsed = 0;
-                } else {
-                    int repeats = Math.min(Board.WIDTH, elapsed / arr);
-                    for (int i = 0; i < repeats; i++) heldKeyActions.get(key).run();
-                    elapsed %= arr;
-                }
-            }
-            heldKeyElapsed.put(key, elapsed);
+            elapsed -= das;
+            repeatingKeys.add(key);
+            if (!softDrop) heldKeyActions.get(key).run();
         }
+        if (!softDrop) elapsed = repeatByArr(heldKeyActions.get(key), elapsed);
+        heldKeyElapsed.put(key, elapsed);
+    }
+
+    // [수정: S3776] tickHeldKeys에서 분리
+    /** ARR 간격에 맞춰 동작을 반복하고, 다음 프레임으로 넘길 남은 시간(ms)을 반환한다. */
+    private int repeatByArr(Runnable action, int elapsed) {
+        int arr = Settings.get().arrMs();
+        if (arr == 0) {
+            repeat(action, Board.WIDTH);
+            return 0;
+        }
+        repeat(action, Math.min(Board.WIDTH, elapsed / arr));
+        return elapsed % arr;
+    }
+
+    // [수정: S3776] tickHeldKeys에서 분리
+    /** 동작을 times번 실행한다. */
+    private static void repeat(Runnable action, int times) {
+        for (int i = 0; i < times; i++) action.run();
     }
 
     /** 해당 이동 키를 누르고 있는 상태인지 확인한다. */

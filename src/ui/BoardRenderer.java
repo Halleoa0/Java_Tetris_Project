@@ -50,24 +50,36 @@ public final class BoardRenderer {
 
     /** 보드에 고정된 블록(가비지 포함)을 그리고, 게임 중이면 고스트 블록과 현재 조작 중인 블록을 그린다. */
     private void drawBoard(Graphics2D g, Game game) {
+        // [수정: S3776] 아래의 두 메서드로 분리
+        drawLockedCells(g, game.board);
+        drawActivePiece(g, game);
+    }
+
+    // [수정: S3776] drawBoard에서 분리
+    /** 보드에 고정된 블록(가비지 포함)을 그린다. */
+    private void drawLockedCells(Graphics2D g, Board board) {
         for (int row = Board.MIN_ROW; row < Board.HEIGHT; row++) {
             for (int col = 0; col < Board.WIDTH; col++) {
-                Tetromino locked = game.board.get(col, row);
+                Tetromino locked = board.get(col, row);
                 if (locked == null) continue;
                 int sx = BOARD_X + col * CELL, sy = BOARD_Y + (row - Board.HIDDEN_ROWS) * CELL;
-                if (game.board.isGarbageCell(col, row)) drawGarbageCell(g, sx, sy);
+                if (board.isGarbageCell(col, row)) drawGarbageCell(g, sx, sy);
                 else drawTile(g, sx, sy, CELL, MinoSprites.indexOf(locked));
             }
         }
-        if (!game.gameOver && game.active != null) { // 스폰 딜레이 중에는 현재 블록이 없음(null)
-            if (Settings.get().ghostPiece()) {
-                // 현재 블록을 아래로 복사 이동해 예상 착지 위치(고스트)를 먼저 그린다.
-                int ghostY = game.y;
-                while (game.board.canPlace(game.active, game.x, ghostY + 1, game.rotation)) ghostY++;
-                drawPiece(g, game.active, game.x, ghostY, game.rotation, true);
-            }
-            drawPiece(g, game.active, game.x, game.y, game.rotation, false);
+    }
+
+    // [수정: S3776] drawBoard에서 분리
+    /** 게임 중이면 고스트 블록과 현재 조작 중인 블록을 그린다. */
+    private void drawActivePiece(Graphics2D g, Game game) {
+        if (game.gameOver || game.active == null) return; // 스폰 딜레이 중에는 현재 블록이 없음(null)
+        if (Settings.get().ghostPiece()) {
+            // 현재 블록을 아래로 복사 이동해 예상 착지 위치(고스트)를 먼저 그린다.
+            int ghostY = game.y;
+            while (game.board.canPlace(game.active, game.x, ghostY + 1, game.rotation)) ghostY++;
+            drawPiece(g, game.active, game.x, ghostY, game.rotation, true);
         }
+        drawPiece(g, game.active, game.x, game.y, game.rotation, false);
     }
 
     /** 지정한 위치와 회전 상태로 블록 하나를 보드 위에 그린다. 숨겨진 행 밖의 칸은 건너뛴다. */
